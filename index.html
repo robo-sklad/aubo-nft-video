@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Доступ к видео AUBO I5</title>
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.5.1/dist/ethers.umd.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin: 50px; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; background-color: #007bff; color: white; border: none; border-radius: 5px; }
+        #videoLink { margin-top: 20px; display: none; }
+        #link { color: blue; text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <h1>Доступ к видеоуроку AUBO I5</h1>
+    <p>Подключите кошелёк, чтобы получить ссылку на видео.</p>
+    <button id="connectWallet">Подключить MetaMask</button>
+    <div id="videoLink">
+        <h2>Ваша ссылка на видео:</h2>
+        <a id="link" target="_blank"></a>
+    </div>
+
+    <script>
+        // Адрес вашего NFT-контракта на Polygon
+        const contractAddress = "0x5dFdC36Dc80a44239331C35359C082c005aCa8d9";
+        // ID вашего NFT
+        const tokenId = "1";
+        // Замените на вашу ссылку на видео из Google Диска
+        const videoLink = "https://youtube.com/shorts/f-f6VWafwLc?si=zgzj0D1tSYPDAuYO";
+
+        document.getElementById('connectWallet').addEventListener('click', async () => {
+            if (window.ethereum) {
+                try {
+                    await window.ethereum.request({ method: 'eth_requestAccounts' });
+                    const provider = new ethers.providers.Web3Provider(window.ethereum);
+                    const signer = provider.getSigner();
+                    const address = await signer.getAddress();
+                    console.log("Адрес кошелька:", address);
+
+                    const abi = ["function balanceOf(address account, uint256 id) view returns (uint256)"];
+                    const contract = new ethers.Contract(contractAddress, abi, provider);
+                    const balance = await contract.balanceOf(address, tokenId);
+
+                    if (balance.gt(0)) {
+                        document.getElementById('videoLink').style.display = 'block';
+                        document.getElementById('link').href = videoLink;
+                        document.getElementById('link').textContent = videoLink;
+                    } else {
+                        alert("У вас нет этого NFT. Купите его на OpenSea!");
+                    }
+                } catch (error) {
+                    console.error(error);
+                    alert("Ошибка! Убедитесь, что вы в сети Polygon и кошелёк подключён.");
+                }
+            } else {
+                alert("Установите расширение MetaMask!");
+            }
+        });
+    </script>
+</body>
+</html>
