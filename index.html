@@ -30,38 +30,33 @@
         const videoLink = "https://youtube.com/shorts/f-f6VWafwLc?si=zgzj0D1tSYPDAuYO";
 
         document.getElementById('connectWallet').addEventListener('click', async () => {
-    if (window.ethereum) {
-        try {
-            await window.ethereum.request({ method: 'eth_requestAccounts' });
-            const provider = new ethers.providers.Web3Provider(window.ethereum);
-            const network = await provider.getNetwork();
+            if (window.ethereum) {
+                try {
+                    await window.ethereum.request({ method: 'eth_requestAccounts' });
+                    const provider = new ethers.providers.Web3Provider(window.ethereum);
+                    const signer = provider.getSigner();
+                    const address = await signer.getAddress();
+                    console.log("Адрес кошелька:", address);
 
-            if (network.chainId !== 137) {
-                alert("Пожалуйста, подключитесь к сети Polygon!");
-                return;
-            }
+                    const abi = ["function balanceOf(address account, uint256 id) view returns (uint256)"];
+                    const contract = new ethers.Contract(contractAddress, abi, provider);
+                    const balance = await contract.balanceOf(address, tokenId);
 
-            const signer = provider.getSigner();
-            const address = await signer.getAddress();
-            console.log("Адрес кошелька:", address);
-
-            const abi = ["function balanceOf(address account, uint256 id) view returns (uint256)"];
-            const contract = new ethers.Contract(contractAddress, abi, provider);
-            const balance = await contract.balanceOf(address, tokenId);
-
-            if (balance.gt(0)) {
-                document.getElementById('videoLink').style.display = 'block';
-                document.getElementById('link').href = videoLink;
-                document.getElementById('link').textContent = videoLink;
+                    if (balance.gt(0)) {
+                        document.getElementById('videoLink').style.display = 'block';
+                        document.getElementById('link').href = videoLink;
+                        document.getElementById('link').textContent = videoLink;
+                    } else {
+                        alert("У вас нет этого NFT. Купите его на OpenSea!");
+                    }
+                } catch (error) {
+                    console.error(error);
+                    alert("Ошибка! Убедитесь, что вы в сети Polygon и кошелёк подключён.");
+                }
             } else {
-                alert("У вас нет этого NFT. Купите его на OpenSea!");
+                alert("Установите расширение MetaMask!");
             }
-        } catch (error) {
-            console.error(error);
-            alert("Ошибка! Убедитесь, что вы в сети Polygon и кошелёк подключён.");
-        }
-    } else {
-        alert("Установите MetaMask или Trust Wallet!");
-    }
-});
-
+        });
+    </script>
+</body>
+</html>
